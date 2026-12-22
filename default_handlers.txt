@@ -1,6 +1,11 @@
-file                 # Required by the core codebase
+# The AutoMind API uses these handlers.
+file
+byom
+mssql
+# The server code needs these handlers.
 postgres
-mysql
 openai
 web
-langchain            # For agents & completions
+langchain_embedding
+litellm
+chromadb
