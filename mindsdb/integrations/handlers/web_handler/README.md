@@ -11,8 +11,8 @@ A web crawler is an automated script designed to systematically browse and index
 
 Before proceeding, ensure the following prerequisites are met:
 
-1. Install MindsDB locally via [Docker](/setup/self-hosted/docker) or [Docker Desktop](/setup/self-hosted/docker-desktop).
-2. To use Web Crawler with MindsDB, install the required dependencies following [this instruction](/setup/self-hosted/docker#install-dependencies).
+1. Install the server as the [root README](../../../../README.md#install) describes.
+2. The lock file of that setup holds the packages for the web crawler. They need no further step.
 
 ## Connection
 
@@ -70,7 +70,7 @@ LIMIT 5;
 
 ### Get PDF Content
 
-MindsDB accepts [file uploads](/sql/create/file) of `csv`, `xlsx`, `xls`, `sheet`, `json`, and `parquet`. However, you can also configure the web crawler to fetch data from PDF files accessible via URLs.
+MindsDB accepts [file uploads](https://github.com/mindsdb/engine/blob/v25.12.0/docs/mindsdb_sql/sql/create/file.mdx) of `csv`, `xlsx`, `xls`, `sheet`, `json`, and `parquet`. However, you can also configure the web crawler to fetch data from PDF files accessible via URLs.
 
 ```sql
 SELECT * 
@@ -100,7 +100,7 @@ To configure this, simply list the allowed domains under the `web_crawling_allow
 * **Symptoms**: Extracted text appears garbled or contains strange characters instead of the expected text.
 * **Checklist**:
       1. Open a GitHub Issue: If you encounter a bug or a repeatable error with encoding, 
-      report it on the [MindsDB GitHub](https://github.com/mindsdb/mindsdb/issues) repository by opening an issue.
+      report it on the [MindsDB GitHub](https://github.com/mindsdb/engine/issues) repository by opening an issue.
 </Warning>
 
 

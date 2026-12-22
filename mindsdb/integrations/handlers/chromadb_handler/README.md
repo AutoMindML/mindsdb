@@ -11,8 +11,8 @@ In this section, we present how to connect ChromaDB to MindsDB.
 
 Before proceeding, ensure the following prerequisites are met:
 
-1. Install MindsDB locally via [Docker](/setup/self-hosted/docker) or [Docker Desktop](/setup/self-hosted/docker-desktop).
-2. To connect ChromaDB to MindsDB, install the required dependencies following [this instruction](/setup/self-hosted/docker#install-dependencies).
+1. Install the server as the [root README](../../../../README.md#install) describes.
+2. The lock file of that setup holds the packages for ChromaDB. They need no further step.
 3. Install or ensure access to ChromaDB.
 
 ## Connection

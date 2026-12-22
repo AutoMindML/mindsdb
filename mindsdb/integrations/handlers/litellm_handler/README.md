@@ -6,13 +6,13 @@ This documentation describes the integration of MindsDB with [LiteLLM](https://d
 
 Before proceeding, ensure the following prerequisites are met:
 
-1. Install MindsDB locally via [Docker](https://docs.mindsdb.com/setup/self-hosted/docker) or [Docker Desktop](https://docs.mindsdb.com/setup/self-hosted/docker-desktop).
-2. To use LiteLLM within MindsDB, install the required dependencies following [this instruction](https://docs.mindsdb.com/setup/self-hosted/docker#install-dependencies).
+1. Install the server as the [root README](../../../../README.md#install) describes.
+2. The lock file of that setup holds the packages for LiteLLM. They need no further step.
 
 
 ## Setup
 
-Create an AI engine from the [LiteLLM handler](https://github.com/mindsdb/mindsdb/tree/main/mindsdb/integrations/handlers/litellm_handler).
+Create an AI engine from the [LiteLLM handler](.).
 
 ```sql
 CREATE ML_ENGINE litellm
@@ -55,6 +55,6 @@ Here is the output:
 <Tip>
 
 **Next Steps**
-Go to the [Use Cases](https://docs.mindsdb.com/use-cases/overview) section to see more examples.
+Go to the [Use Cases](https://github.com/mindsdb/engine/blob/v25.12.0/docs/use-cases/overview.mdx) section to see more examples.
 </Tip>
 

@@ -1,4 +1,4 @@
-# The AutoMind API uses these handlers.
+# Data sources and uploaded engines.
 file
 byom
 mssql

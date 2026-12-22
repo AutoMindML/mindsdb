@@ -1,118 +1,97 @@
+# MindsDB with uploaded models
 
+A modified copy of MindsDB 25.12.0 that trains and serves uploaded Python models (BYOM) through SQL.
 
-<a name="readme-top"></a>
+[![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-<div align="center">
-	<a href="https://pypi.org/project/MindsDB/" target="_blank"><img src="https://badge.fury.io/py/MindsDB.svg" alt="MindsDB Release"></a>
-	<a href="https://www.python.org/downloads/" target="_blank"><img src="https://img.shields.io/badge/python-3.10.x%7C%203.11.x%7C%203.12.x%7C%203.13.x-brightgreen.svg" alt="Python supported"></a>
-	<a href="https://hub.docker.com/u/mindsdb" target="_blank"><img src="https://img.shields.io/docker/pulls/mindsdb/mindsdb" alt="Docker pulls"></a>
+**This software is modified.** [MindsDB](https://github.com/mindsdb/engine) removed its machine learning handlers after version 25.12.0. This copy stays on that version, keeps ten handlers and pins its Python packages. MindsDB, Inc. does not maintain it.
 
-  <br />
-  <br />
+## Install
 
-  <a href="https://trendshift.io/repositories/3068" target="_blank"><img src="https://trendshift.io/api/badge/repositories/3068" alt="mindsdb%2Fmindsdb | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+The setup needs Linux, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python 3.10 when the system has none.
 
-  <a href="https://github.com/mindsdb/mindsdb">
-    <img src="/docs/assets/mindsdb_logo.png" alt="MindsDB" width="300">
-  </a>
+```sh
+git clone https://github.com/AutoMindML/mindsdb.git
+cd mindsdb
+uv venv --python 3.10
+uv pip install -r requirements/linux-py310.lock
+uv pip install --no-deps .
+```
 
-  <p align="center">
-    <br />
-    <a href="https://www.mindsdb.com?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo">Website</a>
-    ·
-    <a href="https://docs.mindsdb.com?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo">Docs</a>
-    ·
-    <a href="https://mindsdb.com/contact">Contact us for a Demo</a>
-    ·
-    <a href="https://mindsdb.com/joincommunity?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo">Community Slack</a>
-  </p>
-</div>
+The lock file holds the packages of all kept handlers and TPOT 0.12.2.
 
-----------------------------------------
+## Usage
 
+Start the server from the repo root:
 
-MindsDB enables humans, AI, agents, and applications to get highly accurate answers across large scale data sources.
+```sh
+.venv/bin/python -m mindsdb --no_studio
+```
 
-<a href="https://www.youtube.com/watch?v=MX3OKpnsoLM" target="_blank">
-  <img src="https://github.com/user-attachments/assets/119e7b82-f901-4214-a26f-ff7c5ad86064" alt="MindsDB Demo">
-	
-</a>
+`--no_studio` starts the server without the web interface, which is a separate download. The HTTP API listens on `127.0.0.1:47334`, and the MySQL API listens on `127.0.0.1:47335`.
 
+The next example trains a model from an uploaded Python class. Run it in a second terminal, from a directory of your choice.
 
-## Install MindsDB Server 
+1. Create the data and the model code:
 
-MindsDB is an open-source server that can be deployed anywhere - from your laptop to the cloud, and everywhere in between. And yes, you can customize it to your heart's content.
+   ```sh
+   printf 'size,price\n1,10\n2,20\n3,30\n' > homes.csv
+   cat > model.py <<'PY'
+   class RatioModel:
+       def train(self, df, target_col, args=None):
+           self.target_col = target_col
+           self.ratio = df[target_col].sum() / df["size"].sum()
 
-  * [Using Docker Desktop](https://docs.mindsdb.com/setup/self-hosted/docker-desktop). This is the fastest and recommended way to get started and have it all running.
-  * [Using Docker](https://docs.mindsdb.com/setup/self-hosted/docker). This is also simple, but gives you more flexibility on how to further customize your server.
+       def predict(self, df, args=None):
+           return (df[["size"]] * self.ratio).rename(columns={"size": self.target_col})
+   PY
+   touch requirements.txt
+   ```
 
-[MindsDB has an MCP server built in](https://docs.mindsdb.com/mcp/overview) that enables your MCP applications to connect, unify and respond to questions over large-scale federated data—spanning databases, data warehouses, and SaaS applications.
- 
-----------------------------------------
+2. Upload the data as a table and the class as an engine:
 
-# Core Philosophy: Connect, Unify, Respond
+   ```sh
+   curl -X PUT http://127.0.0.1:47334/api/files/homes -F file=@homes.csv
+   curl -X PUT http://127.0.0.1:47334/api/handlers/byom/ratio -F code=@model.py -F modules=@requirements.txt -F type=inhouse
+   ```
 
-MindsDB's architecture is built around three fundamental capabilities:
+3. Train a model:
 
-## [Connect](https://docs.mindsdb.com/integrations/data-overview) Your Data
+   ```sh
+   curl http://127.0.0.1:47334/api/sql/query -H 'Content-Type: application/json' \
+     -d '{"query": "CREATE MODEL home_price FROM files (SELECT * FROM homes) PREDICT price USING engine = '"'ratio'"', join_learn_process = true"}'
+   ```
 
-You can connect to hundreds of enterprise [data sources (learn more)](https://docs.mindsdb.com/integrations/data-overview). These integrations allow MindsDB to access data wherever it resides, forming the foundation for all other capabilities.
+4. Predict a value:
 
-## [Unify](https://docs.mindsdb.com/mindsdb_sql/overview) Your Data
+   ```sh
+   curl http://127.0.0.1:47334/api/sql/query -H 'Content-Type: application/json' \
+     -d '{"query": "SELECT price FROM home_price WHERE size = 5"}'
+   ```
 
+The upload type `inhouse` runs the class in the environment of the server. The type `venv` creates a separate environment with the packages of `requirements.txt`, and needs network access.
 
-In many situations, it’s important to be able to prepare and unify data before generating responses from it. MindsDB SQL offers knowledge bases and views that allow indexing and organizing structured and unstructured data as if it were unified in a single system.
+An uploaded class runs with the rights of the server. Upload only code that you trust.
 
-* [**KNOWLEDGE BASES**](https://docs.mindsdb.com/mindsdb_sql/knowledge-bases) – Index and organize unstructured data for efficient Q&A.
-* [**VIEWS**](https://docs.mindsdb.com/mindsdb_sql/sql/create/view) – Simplify data access by creating unified views across different sources (no-ETL).
+The [documentation of MindsDB 25.12.0](https://github.com/mindsdb/engine/tree/v25.12.0/docs) describes the SQL statements. It also covers handlers that this copy does not have.
 
+## Handlers
 
-Unification of data can be automated using JOBs
+| Use | Handlers |
+| --- | --- |
+| Data sources | `file`, `mssql`, `postgres`, `web` |
+| Vector store | `chromadb` |
+| Model engines | `byom`, `openai`, `litellm`, `langchain_embedding` |
+| Tests | `dummy_data` |
 
-* [**JOBS**](https://docs.mindsdb.com/mindsdb_sql/sql/create/jobs) – Schedule synchronization and transformation tasks for real-time processing.
+## Configuration
 
+| Environment variable | Effect |
+| --- | --- |
+| `MINDSDB_STORAGE_DIR` | The directory for data and models. The default on Linux is `~/.local/share/mindsdb/var`. |
+| `MINDSDB_USERNAME`, `MINDSDB_PASSWORD` | Set both to require a login for the HTTP API. The API has no login by default. |
+| `MINDSDB_CONFIG_PATH` | The path of a JSON configuration file. The argument `--config` does the same. |
 
-## [Respond](https://docs.mindsdb.com/mindsdb_sql/agents/agent) From Your Data
+## License
 
-Chat with Your Data
-
-* [**AGENTS**](https://docs.mindsdb.com/mindsdb_sql/agents/agent) – Configure built-in agents specialized in answering questions over your connected and unified data.
-* [**MCP**](https://docs.mindsdb.com/mcp/overview) – Connect to MindsDB through the MCP (Model Context Protocol) for seamless interaction.
-
-----------------------------------------
-
-## 🤝 Contribute
-
-Interested in contributing to MindsDB? Follow our [installation guide for development](https://docs.mindsdb.com/contribute/install?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo).
-
-You can find our [contribution guide here](https://docs.mindsdb.com/contribute/contribute?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo).
-
-We welcome suggestions! Feel free to open new issues with your ideas, and we’ll guide you.
-
-This project adheres to a [Contributor Code of Conduct](https://github.com/mindsdb/mindsdb/blob/main/CODE_OF_CONDUCT.md). By participating, you agree to follow its terms.
-
-Also, check out our [community rewards and programs](https://mindsdb.com/community?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo).
-
-## 🤍 Support
-
-If you find a bug, please submit an [issue on GitHub](https://github.com/mindsdb/mindsdb/issues/new/choose).
-
-Here’s how you can get community support:
-
-* Ask a question in our [Slack Community](https://mindsdb.com/joincommunity?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo).
-* Join our [GitHub Discussions](https://github.com/mindsdb/mindsdb/discussions).
-* Post on [Stack Overflow](https://stackoverflow.com/questions/tagged/mindsdb) with the MindsDB tag.
-
-For commercial support, please [contact the MindsDB team](https://mindsdb.com/contact?utm_medium=community&utm_source=github&utm_campaign=mindsdb%20repo).
-
-## 💚 Current Contributors
-
-<a href="https://github.com/mindsdb/mindsdb/graphs/contributors">
-  <img src="https://contributors-img.web.app/image?repo=mindsdb/mindsdb" />
-</a>
-
-Generated with [contributors-img](https://contributors-img.web.app).
-
-## 🔔 Subscribe for Updates
-
-Join our [Slack community](https://mindsdb.com/joincommunity)
+The server is under the Elastic License 2.0, and `mindsdb/integrations/` is under the MIT License. Copyright MindsDB, Inc. See [LICENSE](LICENSE). The Elastic License does not let you offer the software to others as a hosted or managed service.

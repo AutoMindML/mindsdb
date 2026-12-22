@@ -10,8 +10,8 @@ The integration allows MindsDB to access data stored in the PostgreSQL database 
 
 Before proceeding, ensure the following prerequisites are met:
 
- 1. Install MindsDB locally via [Docker](https://docs.mindsdb.com/setup/self-hosted/docker) or [Docker Desktop](https://docs.mindsdb.com/setup/self-hosted/docker-desktop).
- 2. To connect PostgreSQL to MindsDB, install the required dependencies following [this instruction](https://docs.mindsdb.com/setup/self-hosted/docker#install-dependencies).
+ 1. Install the server as the [root README](../../../../README.md#install) describes.
+ 2. The lock file of that setup holds the packages for PostgreSQL. They need no further step.
 
 ## Connection
 
@@ -78,7 +78,7 @@ SELECT * FROM postgresql_conn (
 <Tip>
 **Next Steps**
 
-Follow [this tutorial](https://docs.mindsdb.com/use-cases/predictive_analytics/house-sales-forecasting) to see more use case examples.
+Follow [this tutorial](https://github.com/mindsdb/engine/blob/v25.12.0/docs/use-cases/predictive_analytics/house-sales-forecasting.mdx) to see more use case examples.
 </Tip>
 
 ## Troubleshooting

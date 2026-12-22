@@ -10,13 +10,13 @@ The integration allows for the deployment of OpenAI models within MindsDB, provi
 
 Before proceeding, ensure the following prerequisites are met:
 
-1. Install MindsDB locally via [Docker](https://docs.mindsdb.com/setup/self-hosted/docker) or [Docker Desktop](https://docs.mindsdb.com/setup/self-hosted/docker-desktop).
-2. To use OpenAI within MindsDB, install the required dependencies following [this instruction](https://docs.mindsdb.com/setup/self-hosted/docker#install-dependencies).
+1. Install the server as the [root README](../../../../README.md#install) describes.
+2. The lock file of that setup holds the packages for OpenAI. They need no further step.
 3. Obtain the OpenAI API key required to deploy and use OpenAI models within MindsDB. Follow the [instructions for obtaining the API key](https://help.openai.com/en/articles/4936850-where-do-i-find-my-secret-api-key).
 
 ## Setup
 
-Create an AI engine from the [OpenAI handler](https://github.com/mindsdb/mindsdb/tree/main/mindsdb/integrations/handlers/openai_handler).
+Create an AI engine from the [OpenAI handler](.).
 
 ```sql
 CREATE ML_ENGINE openai_engine
@@ -48,7 +48,7 @@ USING
 
 The following parameters are available to use when creating an OpenAI model:
 
-* `engine`: This is the engine name as created with the [`CREATE ML_ENGINE`](https://docs.mindsdb.com/mindsdb_sql/sql/create/ml-engine) statement.
+* `engine`: This is the engine name as created with the [`CREATE ML_ENGINE`](https://github.com/mindsdb/engine/blob/v25.12.0/docs/mindsdb_sql/sql/create/ml-engine.mdx) statement.
 * `api_base`: This parameter is optional. It replaces the default OpenAI's base URL with the defined value.
 * `mode`: This parameter is optional. The available modes include `default`, `conversational`, `conversational-full`, `image`, and `embedding`.
     - The `default` mode is used by default. The model replies to the `prompt_template` message.
@@ -56,10 +56,10 @@ The following parameters are available to use when creating an OpenAI model:
     - The `conversational-full` mode enables the model to read and reply to multiple messages, one reply per message.
     - The `image` mode is used to create an image instead of a text reply.
     - The `embedding` mode enables the model to return output in the form of embeddings.
-> You can find [all models supported by each mode here](https://github.com/mindsdb/mindsdb/blob/main/mindsdb/integrations/handlers/openai_handler/constants.py).
+> You can find [all models supported by each mode here](constants.py).
 
 * `model_name`: This parameter is optional. By default, the `gpt-3.5-turbo` model is used.
-> You can find [all available models here](https://github.com/mindsdb/mindsdb/blob/main/mindsdb/integrations/handlers/openai_handler/constants.py).
+> You can find [all available models here](constants.py).
 
 * `question_column`: This parameter is optional. It contains the column name that stores user input.
 * `context_column`: This parameter is optional. It contains the column name that stores context for the user input.
@@ -194,7 +194,7 @@ AND conversation_history = '<optionally, provide the context for the question>';
 
 ## Next Steps
 
-Follow [this tutorial on sentiment analysis](https://docs.mindsdb.com/use-cases/data_enrichment/sentiment-analysis-inside-mysql-with-openai) and [this tutorial on finetuning OpenAI models](https://docs.mindsdb.com/use-cases/automated_finetuning/openai) to see more use case examples.
+Follow [this tutorial on sentiment analysis](https://github.com/mindsdb/engine/blob/v25.12.0/docs/use-cases/data_enrichment/sentiment-analysis-inside-mysql-with-openai.mdx) and [this tutorial on finetuning OpenAI models](https://github.com/mindsdb/engine/blob/v25.12.0/docs/use-cases/automated_finetuning/openai.mdx) to see more use case examples.
 
 ## Troubleshooting Guide
 

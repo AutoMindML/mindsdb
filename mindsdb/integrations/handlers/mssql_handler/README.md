@@ -10,8 +10,8 @@ The integration allows for advanced SQL functionalities, extending Microsoft SQL
 
 Before proceeding, ensure the following prerequisites are met:
 
-1. Install MindsDB [locally via Docker](https://docs.mindsdb.com/setup/self-hosted/docker) or use [MindsDB Cloud](https://cloud.mindsdb.com/).
-2. To connect Microsoft SQL Server to MindsDB, install the required dependencies following [this instruction](/setup/self-hosted/docker#install-dependencies).
+1. Install the server as the [root README](../../../../README.md#install) describes.
+2. The lock file of that setup holds the packages for the standard connection. They need no further step.
 
 ### Installation
 
@@ -19,16 +19,14 @@ The MSSQL handler supports two connection methods:
 
 #### Option 1: Standard Connection (pymssql - Recommended)
 
-```bash
-pip install mindsdb[mssql]
-```
-
-This installs `pymssql`, which provides native FreeTDS-based connections. Works on all platforms.
+The setup of the root README installs `pymssql`, which provides native FreeTDS-based connections. Works on all platforms.
 
 #### Option 2: ODBC Connection (pyodbc)
 
+Run this command from the repo root:
+
 ```bash
-pip install mindsdb[mssql-odbc]
+uv pip install -r mindsdb/integrations/handlers/mssql_handler/requirements_odbc.txt
 ```
 
 This installs both `pymssql` and `pyodbc` for ODBC driver support.
@@ -94,7 +92,7 @@ The handler also supports ODBC connections via `pyodbc` for advanced scenarios l
 
 #### Setup
 
-1. Install: `pip install mindsdb[mssql-odbc]`
+1. Install: `uv pip install -r mindsdb/integrations/handlers/mssql_handler/requirements_odbc.txt`
 2. Install system ODBC driver (see Installation section above)
 
 Basic ODBC Connection:
@@ -160,7 +158,7 @@ The handler also supports ODBC connections via `pyodbc` for advanced scenarios l
 
 #### Setup
 
-1. Install: `pip install mindsdb[mssql-odbc]`
+1. Install: `uv pip install -r mindsdb/integrations/handlers/mssql_handler/requirements_odbc.txt`
 2. Install system ODBC driver (see Installation section above)
 
 Basic ODBC Connection:

@@ -135,10 +135,9 @@ The `/mindsdb` directory contains:
 - **`/interfaces`**: Implementation of unification tools
 - **`/utilities`**: Shared helper code
 - **`/integrations`**: Connection handlers for various sources
-  - `/handlers`: Base implementation of handlers
-  - `/data`: Data source connections
-  - `/app`: Application integrations
-  - `/ml`: ML/AI framework integrations
+  - `/handlers`: One directory for each handler
+  - `/libs`: Code that the handlers share
+  - `/utilities`: Helpers, such as SQL filters and date parsing
 
 ## Development Guidelines
 
@@ -148,14 +147,4 @@ When working with the MindsDB codebase:
 2. **New Interfaces (UNIFY)**: Implement new tools for data unification in the interfaces layer
 3. **API Enhancements (RESPOND)**: Improve the ways users and systems can interact with MindsDB
 
-## Contributing
-
-Contributions to MindsDB are welcome and can focus on any of the three core capabilities:
-
-- **CONNECT**: Add new integration handlers
-- **UNIFY**: Enhance data unification interfaces
-- **RESPOND**: Improve API capabilities and interactions
-
-For detailed guidance, see the [contribution guide](https://github.com/mindsdb/mindsdb/blob/main/CONTRIBUTING.md).
-
-For comprehensive documentation, visit [MindsDB Documentation](https://docs.mindsdb.com/).
+For comprehensive documentation, visit [MindsDB Documentation](https://github.com/mindsdb/engine/tree/v25.12.0/docs).

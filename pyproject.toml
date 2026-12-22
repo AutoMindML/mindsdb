@@ -26,6 +26,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
 "mindsdb/__main__.py" = ["E402"]
 "mindsdb/api/http/start.py" = ["E402"]
 "mindsdb/api/mysql/mysql_proxy/libs/constants/mysql.py" = ["E241"]

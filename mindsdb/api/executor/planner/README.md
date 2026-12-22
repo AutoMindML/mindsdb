@@ -25,7 +25,7 @@ planner = query_planner.QueryPlanner(
 )
 
 ```
-Detailed description of timeseries predictor: [https://docs.mindsdb.com/sql/create/predictor/]
+Detailed description of timeseries predictor: [https://github.com/mindsdb/engine/blob/v25.12.0/docs/mindsdb_sql/sql/create/model.mdx]
 
 
 **Plan of prepared statement**
